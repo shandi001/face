@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register Face</title>
+</head>
+<body>
+
+<h2>Register Dengan Face ID</h2>
+
+<button id="capture">Ambil Foto Wajah</button>
+<br><br>
+
+<div id="result"></div>
+
+<script>
+async function takePicture() {
+    // Dummy base64 image (isi dengan camera logic / upload)
+    let fakeImageBase64 = "base64-IMAGE-HERE";
+
+    const res = await fetch("http://localhost:3000/auth/register-face", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            faceImageBase64: fakeImageBase64,
+            userRole: "student"
+        })
+    });
+
+    const data = await res.json();
+
+    if (data.autoFilledData) {
+        document.getElementById("result").innerHTML = `
+            <h3>Data Terdeteksi</h3>
+            Nama: <input id="name" value="${data.autoFilledData.name}"><br>
+            Email: <input id="email" value="${data.autoFilledData.email}"><br>
+            <button onclick="confirmSave()">Simpan</button>
+        `;
+    }
+}
+
+document.getElementById("capture").addEventListener("click", takePicture);
+
+async function confirmSave() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+
+    const res = await fetch("http://localhost:3000/auth/confirm-save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            confirmedData: { name, email }
+        })
+    });
+
+    alert("User berhasil disimpan!");
+}
+</script>
+
+</body>
+</html>
